@@ -69,7 +69,7 @@ class MachineInput(BaseModel):
 @app.get("/health")
 def health():
 
-    return {"status": "ko"}
+    return {"status": "ok"}
 
 
 # ===== 6. Prediction endpoint =====
