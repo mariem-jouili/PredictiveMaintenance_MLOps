@@ -17,7 +17,7 @@ pipeline {
         stage('Install dependencies') {
             steps {
                 sh '''
-                    uv venv --python 3.12 --seed venv
+                    uv venv --python 3.12 --seed --clear venv
                     venv/bin/python -m pip install -r requirements.txt -r requirements-dev.txt
                 '''
             }
