@@ -180,3 +180,99 @@ limitations in the following stages.
 
 GHCR publication is deferred to the CI/CD stage.
 Docker Hub publication remains pending.
+
+## TP6 – CI/CD with GitHub Actions and Jenkins
+
+### 1. Difference between CI and CD
+
+Continuous Integration (CI) automatically integrates, builds and tests code changes.
+
+Continuous Delivery (CD) automatically prepares and publishes validated application versions for deployment.
+
+### 2. Why train the model inside the pipeline?
+
+Training the model inside the pipeline improves reproducibility and avoids storing large generated model files in Git. It also ensures that the model is generated using the current training code and dataset.
+
+### 3. What is the purpose of `needs: tests`?
+
+It ensures that the Docker image job starts only when the training and automated tests have completed successfully. If the tests fail, the image is not built or published.
+
+### 4. Why publish the image only from `develop`?
+
+The `develop` branch contains integrated and validated changes. Publishing only from this branch prevents experimental branches from publishing unvalidated application versions.
+
+### 5. Why is ngrok necessary?
+
+GitHub cannot directly access Jenkins running on `localhost:8080` because localhost is only accessible from the local machine.
+
+Ngrok creates a public HTTPS tunnel that allows GitHub to send webhook requests to the local Jenkins server.
+
+### 6. What is a webhook?
+
+A webhook is an HTTP notification sent automatically when an event occurs.
+
+It allows Jenkins to start a pipeline immediately after a Git push instead of periodically checking GitHub for changes.
+
+### 7. Why store the GitHub token in Jenkins Credentials?
+
+Jenkins Credentials securely stores authentication information outside the source code.
+
+This prevents credentials from being committed to Git and allows Jenkins to authenticate with GHCR during image publication.
+
+### 8. Why mount the Docker socket inside Jenkins?
+
+Mounting `/var/run/docker.sock` allows Jenkins to communicate with the host Docker daemon and build Docker images.
+
+However, this provides highly privileged access to the host Docker environment and introduces security risks.
+
+### 9. Differences between GitHub Actions and Jenkins
+
+| Criterion | GitHub Actions | Jenkins |
+|---|---|---|
+| Hosting | GitHub-hosted runner | Local self-hosted server |
+| Configuration | YAML workflow | Groovy Jenkinsfile |
+| Maintenance | Managed runners | Manual server maintenance |
+| Trigger | Native GitHub events | GitHub webhook |
+| Authentication | GITHUB_TOKEN | Jenkins Credentials |
+
+### 10. Experimental results
+
+Both CI/CD pipelines were successfully implemented for the Predictive Maintenance project.
+
+| Validation | Result |
+|---|---|
+| Automated API tests | 4 passed |
+| GitHub Actions on develop | Success |
+| GitHub Actions execution time | 2 min 54 s |
+| Jenkins on develop | Success |
+| Jenkins execution time | 5 min 38 s |
+| GitHub webhook | Successful deliveries |
+| GHCR publication | Success |
+| Jenkins Docker image | jenkins-1 |
+| API health check | {"status":"ok"} |
+| Final integration branch | develop |
+| Final integration commit | db2b9d9 |
+
+### 11. Problems encountered and solutions
+
+- **GitHub Actions test failure:** A deliberate error was introduced into the health endpoint to verify that the pipeline correctly detects failures. The endpoint was then corrected.
+- **Ngrok PATH issue:** The Windows PATH was refreshed to make the ngrok command available.
+- **Outdated ngrok version:** Ngrok was updated from version 3.3.1 to 3.39.16.
+- **Jenkins virtual environment conflict:** Jenkins failed because the virtual environment already existed. Adding the `--clear` option to the `uv venv` command resolved the issue.
+
+### 12. Limitations and improvements
+
+- Recreating the virtual environment requires reinstalling dependencies.
+- The ngrok tunnel is temporary and must remain active to receive webhook events.
+- The Docker socket introduces security risks.
+- The temporary webhook was configured without a shared secret.
+- Automated API tests validate functionality but do not guarantee model prediction quality.
+- Publishing an image to GHCR does not automatically deploy the application to a production server.
+
+### 13. Conclusion
+
+This practical work automated the machine learning application lifecycle, including model training, automated testing, Docker image construction and publication to GHCR.
+
+Both GitHub Actions and Jenkins successfully executed their pipelines after a Git push to the develop branch. The published Jenkins image was downloaded and tested successfully.
+
+This implementation improves reproducibility, automation and reliability in the MLOps workflow.
