@@ -1,6 +1,7 @@
 
 from pathlib import Path
 from typing import Literal
+import os
 
 import mlflow
 import mlflow.sklearn
@@ -16,9 +17,17 @@ PROJECT_ROOT = Path(__file__).resolve().parents[1]
 
 DB_PATH = PROJECT_ROOT / "training" / "mlflow.db"
 
-mlflow.set_tracking_uri(f"sqlite:///{DB_PATH.as_posix()}")
+TRACKING_URI = os.getenv(
+    "MLFLOW_TRACKING_URI",
+    f"sqlite:///{DB_PATH.as_posix()}"
+)
 
-MODEL_URI = "models:/predictive-maintenance-model@champion"
+mlflow.set_tracking_uri(TRACKING_URI)
+
+MODEL_URI = os.getenv(
+    "MODEL_URI",
+    "models:/predictive-maintenance-model@champion"
+)
 
 
 # ===== 2. Create the FastAPI application =====
@@ -30,9 +39,12 @@ app = FastAPI(
 )
 
 
+
 # ===== 3. Load the champion model once =====
 
 model = mlflow.sklearn.load_model(MODEL_URI)
+
+print(f"Model loaded from: {MODEL_URI}")
 
 
 # ===== 4. Define and validate input data =====
