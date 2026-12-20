@@ -276,3 +276,40 @@ This practical work automated the machine learning application lifecycle, includ
 Both GitHub Actions and Jenkins successfully executed their pipelines after a Git push to the develop branch. The published Jenkins image was downloaded and tested successfully.
 
 This implementation improves reproducibility, automation and reliability in the MLOps workflow.
+
+## TP7 – Kubernetes Deployment (Bonus)
+
+### Objective
+
+Deploy and orchestrate the Predictive Maintenance API using Kubernetes and Minikube.
+
+### Implementation
+
+- Minikube v1.39.0 with Docker driver.
+- Kubernetes v1.37.0.
+- Deployment with two replicas.
+- NodePort Service.
+- Reuse of the Docker image published through Jenkins (`jenkins-1`).
+- Local image loading into Minikube.
+- Port forwarding for local API access.
+
+### Results
+
+| Component | Result |
+|---|---|
+| Deployment | Successful |
+| Service | Created |
+| Running pods | 2/2 |
+| Container restarts | 0 |
+| API port | 8002 |
+| Health endpoint | {"status":"ok"} |
+
+### Limitations
+
+This implementation uses a local single-node cluster and an embedded ML model.
+
+The advanced TP7 experiments, including ConfigMap, health probes, scaling, rolling updates, rollback and failure diagnosis, were not implemented in this simplified deployment.
+
+### Conclusion
+
+The Predictive Maintenance API was successfully deployed on Kubernetes. This implementation demonstrates container orchestration, replication and service exposure, completing the basic deployment stage of the MLOps lifecycle.
