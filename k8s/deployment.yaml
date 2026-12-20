@@ -1,0 +1,20 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: predictive-maintenance
+spec:
+  replicas: 2
+  selector:
+    matchLabels:
+      app: predictive-maintenance
+  template:
+    metadata:
+      labels:
+        app: predictive-maintenance
+    spec:
+      containers:
+        - name: api
+          image: ghcr.io/mariem-jouili/predictive-maintenance-api:jenkins-1
+          imagePullPolicy: Never
+          ports:
+            - containerPort: 8000
